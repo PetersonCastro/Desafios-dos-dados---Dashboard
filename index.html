@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Logístico</title>
+  
+  
+
+  <!-- Google Fonts -->
+   
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Estilos do dashboard -->
+  <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- ── Header ── -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="logo-icon" style="background:#7B2FBE;">
+        <img src="vivo.png" alt="Logo da Vivo" style="width:100%;height: 100%;object-fit:contain">
+      </div>
+    </div>
+  </div>
+      </div>
+      <div class="brand-text">
+        <h1 style="text-align: center;">Desafios de Dados</h1>
+        <p style="text-align: center;">Dashboard de controle de vivo</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <div class="badge-live"><span class="dot-live"></span>Ao vivo</div>
+    </div>
+  </header>
+
+  <!-- ── Conteúdo principal ── -->
+  <main class="main">
+
+    <!-- Filtros -->
+    <div class="barrafiltros">
+      <span class="filter-label">Filtros:</span>
+
+      <select id="filtTransportadora" onchange="applyFilters()">
+        <option value="">Todas as transportadoras</option>
+        <option value="RotaMax">RotaMax</option>
+        <option value="ViaCargo">ViaCargo</option>
+        <option value="FlashLog">FlashLog</option>
+      </select>
+
+      <select id="filtRegiao" onchange="applyFilters()">
+        <option value="">Todas as regiões</option>
+        <option value="Sudeste">Sudeste</option>
+        <option value="Sul">Sul</option>
+        <option value="Nordeste">Nordeste</option>
+        <option value="Norte">Norte</option>
+        <option value="Centro-Oeste">Centro-Oeste</option>
+      </select>
+
+      <select id="filtStatus" onchange="applyFilters()">
+        <option value="">Todos os status</option>
+        <option value="Atrasado">Atrasados</option>
+        <option value="No prazo">No prazo</option>
+        <option value="Antecipado">Antecipados</option>
+      </select>
+
+      <button class="btn_limpar" onclick="resetFilters()">✕ Limpar</button>
+    </div>
+
+    <!-- KPI Cards -->
+    <p style="text-align: center;">
+      <strong>
+      Indicadores-chave
+      </strong>
+    </p>
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <!-- Alertas automáticos -->
+    <div id="alertContainer"></div>
+
+    <!-- Gráficos: transportadoras + donut -->
+    <div class="grid-2" style="margin-top:16px">
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left">
+            <span>⚡</span>
+            <span>Atrasos por transportadora</span>
+          </div>
+          <span style="font-size:11px;color:var(--text3);font-weight:400">% entregas atrasadas</span>
+        </div>
+        <div class="hbar-list" id="carrierBars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left">
+            <span>🔵</span>
+            <span>Status geral das entregas</span>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <svg class="donut-svg" width="130" height="130" viewBox="0 0 130 130" id="donutSvg"></svg>
+          <div class="donut-legend" id="donutLegend"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Análise por região + prioridades -->
+    <div class="grid-2">
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left"><span>🗺️</span><span>Análise por região</span></div>
+        </div>
+        <div class="region-grid" id="regionGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left"><span>🚨</span><span>Entregas críticas prioritárias</span></div>
+          <span style="font-size:11px;color:var(--text3);font-weight:400">maior desvio</span>
+        </div>
+        <div class="priority-list" id="priorityList"></div>
+      </div>
+
+    </div>
+
+    <!-- Gráfico de barras agrupadas -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">
+        <div class="card-title-left"><span>📊</span><span>Prazo prometido vs. dias reais por entrega</span></div>
+      </div>
+      <div class="chart-container" style="height:220px">
+        <canvas
+          id="barChart"
+          role="img"
+          aria-label="Gráfico de barras comparando prazo prometido e dias reais por entrega"
+        ></canvas>
+      </div>
+    </div>
+
+    <!-- Tabela completa -->
+    <div class="card" style="margin-bottom:28px">
+      <div class="card-title">
+        <div class="card-title-left"><span>📋</span><span>Registro de entregas</span></div>
+        <span id="tableCount" style="font-size:11px;color:var(--text3);font-weight:400"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Transportadora</th>
+              <th>Região</th>
+              <th class="sort-btn" onclick="sortTable('prazo_dias')"  title="Ordenar por prazo">Prazo ▾</th>
+              <th class="sort-btn" onclick="sortTable('dias_reais')"  title="Ordenar por dias reais">Dias reais ▾</th>
+              <th class="sort-btn" onclick="sortTable('desvio')"      title="Ordenar por desvio">Desvio ▾</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div class="no-data" id="noData" style="display:none">
+          Nenhuma entrega encontrada com os filtros aplicados.
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+  <!-- Lógica do dashboard -->
+  <script src="dashboard.js"></script>
+
+  <hr>
+
+  <footer>
+    <p style="text-align: center;">&copy;  2026 Desafios de Dados - <strong>System32</strong></p> <br>
+    
+    <img src="githubicon.png" alt="Logo" style="width:30px;height:30px;vertical-align:middle;margin-right:1px"> <a href="https://github.com/LuizFellipeFSilva" target="_blank">GitHub - Luiz Fellipe</a>
+
+
+    <img src="githubicon.png" alt="Logo" style="width:30px;height:30px;vertical-align:middle;margin-right:1px"><a href="https://github.com/PetersonCastro" target="_blank">GitHub - Peterson Castro</a>
+  </footer>
+</body>
+</html>
